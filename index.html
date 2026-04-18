@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moment Mosaic</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:sans-serif;
+}
+
+body{
+color:white;
+padding:20px;
+overflow-x:hidden;
+
+/* ✅ EVERYTHING COMBINED PROPERLY */
+background:
+linear-gradient(135deg,#0f172a,#1e293b),
+repeating-linear-gradient(
+90deg,
+rgba(212, 175, 55, 0.08) 0px,
+rgba(212, 175, 55, 0.08) 1px,
+transparent 1px,
+transparent 60px
+),
+repeating-linear-gradient(
+0deg,
+rgba(212, 175, 55, 0.05) 0px,
+rgba(212, 175, 55, 0.05) 1px,
+transparent 1px,
+transparent 60px
+);
+
+/* important: blend layers correctly */
+background-blend-mode: overlay;
+}
+/* 🌟 TITLE */
+h1{
+font-family:'Orbitron', sans-serif;
+text-align:center;
+font-size:3rem;
+letter-spacing:3px;
+margin-bottom:25px;
+
+background: linear-gradient(90deg,#38bdf8,#a78bfa,#22c55e,#38bdf8);
+background-size:300% 300%;
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+
+animation: gradientMove 6s ease infinite, floatText 3s ease-in-out infinite;
+
+text-shadow:
+0 0 10px rgba(56,189,248,0.4),
+0 0 20px rgba(167,139,250,0.3),
+0 0 30px rgba(34,197,94,0.2);
+}
+
+@keyframes gradientMove{
+0%{background-position:0% 50%}
+50%{background-position:100% 50%}
+100%{background-position:0% 50%}
+}
+
+@keyframes floatText{
+0%,100%{transform:translateY(0px)}
+50%{transform:translateY(-6px)}
+}
+
+/* 🔘 FILTERS */
+.filters{
+text-align:center;
+margin-bottom:20px;
+}
+
+.filters button{
+margin:5px;
+padding:10px 18px;
+border:none;
+border-radius:20px;
+background:#334155;
+color:white;
+cursor:pointer;
+transition:.3s;
+}
+
+.filters button.active{
+background:#38bdf8;
+}
+
+/* 🖼️ ALBUMS */
+.albums{
+display:flex;
+justify-content:center;
+gap:15px;
+flex-wrap:wrap;
+}
+
+.album{
+width:220px;
+cursor:pointer;
+border-radius:15px;
+overflow:hidden;
+position:relative;
+transition:.4s;
+background:rgba(255,255,255,0.03);
+backdrop-filter: blur(8px);
+border:1px solid rgba(255,255,255,0.08);
+}
+
+/* ✨ glow sweep */
+.album::before{
+content:"";
+position:absolute;
+top:0;
+left:-50%;
+width:200%;
+height:100%;
+background:linear-gradient(
+90deg,
+transparent,
+rgba(212,175,55,0.25),
+transparent
+);
+transform:skewX(-20deg);
+transition:.6s;
+opacity:0;
+}
+
+.album:hover::before{
+left:100%;
+opacity:1;
+}
+
+.album:hover{
+transform:scale(1.05);
+box-shadow:
+0 0 20px rgba(212,175,55,0.2),
+0 0 40px rgba(56,189,248,0.1);
+}
+
+.album img{
+width:100%;
+height:150px;
+object-fit:cover;
+filter:brightness(75%);
+transition:.3s;
+}
+
+.album:hover img{
+filter:brightness(100%);
+}
+
+.album h3{
+position:absolute;
+bottom:10px;
+left:10px;
+}
+
+/* 🧩 GRID */
+.grid{
+display:none;
+grid-template-columns:repeat(auto-fit,minmax(100px,1fr));
+gap:10px;
+margin-top:20px;
+}
+
+.grid img{
+width:100%;
+height:100px;
+object-fit:cover;
+border-radius:10px;
+cursor:pointer;
+transition:.2s;
+}
+
+.grid img:hover{
+transform:scale(1.05);
+}
+
+/* 🔍 LIGHTBOX */
+.lightbox{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.9);
+display:none;
+justify-content:center;
+align-items:center;
+}
+
+.lightbox img{
+max-width:90%;
+max-height:80%;
+border-radius:10px;
+}
+
+.close{
+position:absolute;
+top:20px;
+right:30px;
+font-size:30px;
+cursor:pointer;
+}
+
+.prev,.next{
+position:absolute;
+font-size:40px;
+cursor:pointer;
+top:50%;
+transform:translateY(-50%);
+}
+
+.prev{left:20px}
+.next{right:20px}
+
+</style>
+</head>
+
+<body>
+
+<h1>Moment Mosaic</h1>
+
+<div class="filters">
+<button class="active" onclick="showAll()">All</button>
+<button onclick="openAlbum('natureGrid')">Nature</button>
+<button onclick="openAlbum('techGrid')">Tech</button>
+<button onclick="openAlbum('peopleGrid')">People</button>
+</div>
+
+<!-- ALL VIEW -->
+<div id="allView" class="albums">
+
+<div class="album" onclick="openAlbum('natureGrid')">
+<img src="img1.jpeg">
+<h3>Nature</h3>
+</div>
+
+<div class="album" onclick="openAlbum('techGrid')">
+<img src="img13.jpeg">
+<h3>Tech</h3>
+</div>
+
+<div class="album" onclick="openAlbum('peopleGrid')">
+<img src="img28.jpeg">
+<h3>People</h3>
+</div>
+
+</div>
+
+<!-- NATURE -->
+<div id="natureGrid" class="grid">
+<img src="img1.jpeg">
+<img src="img2.jpeg">
+<img src="img3.jpeg">
+<img src="img4.jpeg">
+<img src="img5.jpeg">
+<img src="img6.jpeg">
+<img src="img7.jpeg">
+<img src="img8.jpeg">
+<img src="img9.jpeg">
+<img src="img10.jpeg">
+<img src="img12.jpeg">
+</div>
+
+<!-- TECH -->
+<div id="techGrid" class="grid">
+<img src="img13.jpeg">
+<img src="img14.jpeg">
+<img src="img15.jpeg">
+<img src="img16.jpeg">
+<img src="img17.jpeg">
+<img src="img18.jpeg">
+<img src="img19.jpeg">
+<img src="img20.jpeg">
+<img src="img21.jpeg">
+<img src="img22.jpeg">
+<img src="img23.jpeg">
+<img src="img24.jpeg">
+<img src="img25.jpeg">
+<img src="img26.jpeg">
+<img src="img27.jpeg">
+</div>
+
+<!-- PEOPLE -->
+<div id="peopleGrid" class="grid">
+<img src="img28.jpeg">
+<img src="img29.jpeg">
+<img src="img31.jpeg">
+<img src="img32.jpeg">
+<img src="img33.jpeg">
+<img src="img34.jpeg">
+<img src="img35.jpeg">
+<img src="img36.jpeg">
+<img src="img37.jpeg">
+<img src="img38.jpeg">
+<img src="img39.jpeg">
+<img src="img40.jpeg">
+<img src="img41.jpeg">
+<img src="img42.jpeg">
+</div>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox">
+<span class="close" onclick="closeLB()">×</span>
+<span class="prev" onclick="change(-1)">❮</span>
+<img id="lbImg">
+<span class="next" onclick="change(1)">❯</span>
+</div>
+
+<script>
+let images=[];
+let index=0;
+
+function showAll(){
+document.getElementById("allView").style.display="flex";
+document.querySelectorAll(".grid").forEach(g=>g.style.display="none");
+setActive(0);
+}
+
+function openAlbum(id){
+document.getElementById("allView").style.display="none";
+document.querySelectorAll(".grid").forEach(g=>g.style.display="none");
+
+let grid=document.getElementById(id);
+grid.style.display="grid";
+
+images=[...grid.querySelectorAll("img")];
+
+images.forEach((img,i)=>{
+img.onclick=()=>{
+index=i;
+openLight(img.src);
+};
+});
+
+if (id === "natureGrid") setActive(1);
+if (id === "techGrid") setActive(2);
+if (id === "peopleGrid") setActive(3);
+}
+
+function openLight(src){
+document.getElementById("lightbox").style.display="flex";
+document.getElementById("lbImg").src=src;
+}
+
+function closeLB(){
+document.getElementById("lightbox").style.display="none";
+}
+
+function change(step){
+index+=step;
+if(index<0)index=images.length-1;
+if(index>=images.length)index=0;
+document.getElementById("lbImg").src=images[index].src;
+}
+
+function setActive(i){
+document.querySelectorAll(".filters button").forEach(b=>b.classList.remove("active"));
+document.querySelectorAll(".filters button")[i].classList.add("active");
+}
+
+document.addEventListener("keydown",e=>{
+if(document.getElementById("lightbox").style.display==="flex"){
+if(e.key==="ArrowRight")change(1);
+if(e.key==="ArrowLeft")change(-1);
+if(e.key==="Escape")closeLB();
+}
+});
+
+showAll();
+</script>
+
+</body>
+</html>
